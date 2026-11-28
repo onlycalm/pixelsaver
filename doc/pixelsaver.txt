@@ -1,0 +1,182 @@
+*pixelsaver.txt*	Vim 像素屏保
+
+pixelsaver 在空闲时铺满整块 Vim 界面播放动画。内置 reef（彩色像素
+珊瑚礁）和 fire（Doom Fire），也可以接入 asciiquarium 等外部终端
+动画。内置动画由 Python 实现，按文件自动发现。
+
+仓库：https://github.com/onlycalm/pixelsaver
+作者：calm
+
+==============================================================================
+1. 要求						|pixelsaver-requirements|
+2. 命令						|pixelsaver-commands|
+3. 配置						|pixelsaver-options|
+4. 动画接口					|pixelsaver-animation-api|
+5. 外部动画					|pixelsaver-external|
+6. 排错						|pixelsaver-trouble|
+
+==============================================================================
+1. 要求						*pixelsaver-requirements*
+
+- Vim 8.2+，需 +python3、+popupwin、+textprop、+timers
+- 使用外部动画时还需 +terminal、+job，以及被接入的外部程序
+- Vim 内嵌 Python 3.8+
+- UTF-8 环境；像素渲染需终端字体支持 U+2580 (▀)
+- CI 使用 Ubuntu + vim-nox 运行测试
+
+终端下即使 cmdheight 不能设为 0，插件也会用 echoraw() 补画最后
+一行，让动画铺满整个屏幕。
+
+用 |:PixelsaverDoctor| 检查环境。缺少依赖时插件会安静禁用，不会
+影响正常编辑。
+
+==============================================================================
+2. 命令						*pixelsaver-commands*
+
+							*:PixelsaverPreview*
+:PixelsaverPreview [name]
+		立即启动屏保。不带参数时从内置动画和可用的外部动画中
+		随机选择。支持动画名补全，外部动画名见
+		|g:pixelsaver_external_animations|。
+
+							*:PixelsaverStop*
+:PixelsaverStop	结束正在播放的屏保，恢复进入前的界面。
+
+							*:PixelsaverList*
+:PixelsaverList	列出所有可用动画。
+
+							*:PixelsaverDoctor*
+:PixelsaverDoctor
+		打印 Vim 特性、编码、updatetime、可用动画等诊断信息。
+
+==============================================================================
+3. 配置						*pixelsaver-options*
+
+						*g:pixelsaver_enable*
+默认 1。设为 0 时关闭自动触发；命令仍可手动预览。
+
+						*g:pixelsaver_idle_ms*
+默认 300000（5 分钟）。空闲多久后自动进入屏保。检测精度受
+'updatetime' 影响，不需要修改用户设置。
+
+						*g:pixelsaver_fps*
+默认 15。渲染帧率，范围 1–60。远程终端可调低到 8–10。
+
+						*g:pixelsaver_animations*
+默认 ['reef', 'fire']。自动触发时的候选动画，可混合内置和外部
+动画；未安装的外部动画会自动跳过。只有写入该列表的动画才会参与
+自动触发。
+
+						*g:pixelsaver_cycle_ms*
+默认 45000。屏保内动画轮换间隔；0 表示不轮换。自动触发时在内置
+动画间轮换；:PixelsaverPreview <name> 指定动画时固定播放该动画。
+
+						*g:pixelsaver_auto_animations*
+默认 []。非空时自动触发只从该列表中选择，可混合内置和外部动画，
+例如 ['asciiquarium']。为空时使用 g:pixelsaver_animations。
+
+					*g:pixelsaver_external_animations*
+外部动画的“名字 -> 命令参数列表”映射。默认包含 asciiquarium、
+cbonsai、staticfx；未安装的程序会自动跳过：
+	let g:pixelsaver_external_animations = {
+	      \ 'asciiquarium': ['asciiquarium'],
+	      \ 'cbonsai': ['cbonsai', '-S'],
+	      \ 'staticfx': ['staticfx', 'play', '--auto', '20',
+	      \              '--no-save', '--256'],
+	      \ }
+命令可以写成字符串或参数列表；第一种参数必须是可执行文件。
+设为空字典可禁用外部动画。详见 |pixelsaver-external|。
+
+示例： >
+	let g:pixelsaver_idle_ms = 120000
+	let g:pixelsaver_fps = 12
+	let g:pixelsaver_animations = ['reef']
+<
+==============================================================================
+4. 动画接口					*pixelsaver-animation-api*
+
+在 python/pixelsaver/animations/ 下新建模块：
+
+	NAME = "myanim"
+	LABEL = "我的动画"
+	PALETTE = [		" 索引 0 必须是背景色
+	    (232, "0b0d14"),
+	    (214, "ffc04a"),
+	]
+
+	class Animation:
+	    def __init__(self, width, height, rng):
+		...
+
+	    def render(self, canvas, tick, t):
+		canvas.plot(10, 10, 1)
+
+- `tick` 是帧号，`t` 是模拟时间（秒）
+- 每帧开始引擎会清空画布，render 需要绘制完整画面
+- 像素画布方法：plot / get / line / hline / vline / rect /
+  fill_rect / sprite / clear
+- 调色板元素为 (cterm256, RRGGBB)；GUI 下使用 hex，终端下使用
+  256 色索引
+- 索引 0 的格子不生成 text property，适合做背景
+- 模块被放入目录后自动发现，测试会做冒烟检查
+
+==============================================================================
+5. 外部动画					*pixelsaver-external*
+
+外部动画在 Vim 的全屏 terminal 中运行；Vim 侧的 PTY 包装器负责转发
+输出，并在任意键按下时结束外部程序、恢复会话。默认注册三个：
+
+- asciiquarium：彩色 ASCII 水族箱
+- cbonsai：盆景树生长
+- staticfx：1000+ 种 ASCII 效果，自动轮换
+
+它们都是独立程序，本项目不打包；安装示例：
+
+	python3 -m pip install --user asciiquarium
+	python3 -m pip install --user staticfx
+	git clone https://gitlab.com/jallbrit/cbonsai
+	cd cbonsai && make install PREFIX=~/.local
+
+StaticFX 首次运行会显示欢迎页；先在终端执行 staticfx play 并按任意
+键跳过（会写入 ~/.config/staticfx/config.json），插件里才会直接播放。
+
+默认配置：
+	let g:pixelsaver_external_animations = {
+	      \ 'asciiquarium': ['asciiquarium'],
+	      \ 'cbonsai': ['cbonsai', '-S'],
+	      \ 'staticfx': ['staticfx', 'play', '--auto', '20',
+	      \              '--no-save', '--256'],
+	      \ }
+
+使用：
+	:PixelsaverPreview asciiquarium
+	:PixelsaverPreview cbonsai
+	:PixelsaverPreview staticfx
+	:PixelsaverList
+	:PixelsaverDoctor
+
+按任意键或 Ctrl-C 退出；外部动画运行期间不能直接切到另一个动画，
+请先按键退出。自动触发时只有可执行的外部命令才加入候选。旧 Vim 不
+支持 cmdheight=0 时底部保留 1 行命令行区域。外部动画依赖 Unix pty，
+当前不支持 Windows；鼠标/组合键是否可用取决于外部程序本身。
+继续添加其他外部动画时，往映射里增加“名字 -> 命令列表”即可。
+其他可选程序：pipes.sh、cmatrix、cacafire、terminal-parrot、tty-clock、
+flores 等；安装方式与许可证以各自项目文档为准。
+
+==============================================================================
+6. 排错						*pixelsaver-trouble*
+
+- 插件不自动触发：:PixelsaverDoctor 检查 available；确认
+  g:pixelsaver_enable 为 1、'updatetime' > 0、窗口不太小。
+- 终端下最后一行由 echoraw 补画；GVim 在不支持 cmdheight=0 的旧
+  版本上仍会保留 1 行命令行区域。
+- 像素渲染显示方块或乱码：终端字体缺少 U+2580 (▀)。
+- 外部动画不可用：确认 Vim 有 +terminal、+job，命令在 PATH 中，
+  或使用 :PixelsaverDoctor 查看 external 项的 available 与 cmd；
+  asciiquarium 可通过 `python3 -m pip install --user asciiquarium`
+  安装。
+- 唤醒后无法回到原界面：请附带 :PixelsaverDoctor 输出提 issue。
+- 鼠标移动无反应：终端不会把 hover 事件交给 Vim；点击或按键即可
+  唤醒。
+
+vim:tw=78:ts=8:noet:ft=help:norl:
