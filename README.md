@@ -3,88 +3,96 @@
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Vim](https://img.shields.io/badge/Vim-8.2%2B-019733.svg)](https://www.vim.org/)
 
-> 一个跑在 Vim 里的像素屏保：空闲时用彩色像素动画铺满整个编辑器。
+**English** | [简体中文](README.zh-CN.md)
 
-作者：[calm](https://github.com/onlycalm) ·
-仓库：[onlycalm/pixelsaver](https://github.com/onlycalm/pixelsaver)
+> A pixel screensaver that runs inside Vim: when you go idle, colorful pixel animations take over the whole editor.
 
-## 效果
+Author: [calm](https://github.com/onlycalm) ·
+Repository: [onlycalm/pixelsaver](https://github.com/onlycalm/pixelsaver)
 
-| 珊瑚礁 `reef` | 火焰 `fire` |
+## Demo
+
+| Coral reef `reef` | Fire `fire` |
 | --- | --- |
 | ![reef](screenshots/reef.png) | ![fire](screenshots/fire.png) |
 
-## 特性
+## Features
 
-- **两个内置动画**：彩色像素珊瑚礁 `reef` 与 Doom Fire `fire`，
-  全部由代码绘制，不依赖图片素材
-- **逐像素渲染**：用 `▀` 半块字符配合 text property，一个终端字符显示
-  上下两个像素；80×24 的终端就是 160×48 的像素画面
-- **真·全屏**：独立 tab 打开画布，并用 `echoraw()` 补画命令行区域，
-  终端下不留底部空白
-- **任意键唤醒**：1×1 隐形 popup 捕获输入并吞掉，不会误触原缓冲区
-- **会话无损**：退出时恢复原来的 buffer、光标、分栏和临时改过的选项
-- **可接外部动画**：支持把 asciiquarium、cbonsai、staticfx 等终端动画
-  放进全屏 `:terminal` 播放（可选，不打包）
-- **零运行时依赖**：内置动画只使用 Python 标准库，只要求 Vim 带
-  `+python3`
+- **Two built-in animations**: a colorful pixel coral reef `reef` and Doom Fire `fire`,
+  both drawn entirely in code with no image assets
+- **Pixel-by-pixel rendering**: uses the `▀` half-block character with text properties,
+  so each terminal cell shows two pixels stacked vertically; an 80×24 terminal becomes
+  a 160×48 pixel canvas
+- **True fullscreen**: opens the canvas in a dedicated tab and repaints the command-line
+  area with `echoraw()`, leaving no blank strip at the bottom
+- **Wake on any key**: a 1×1 invisible popup captures and swallows input, so the
+  original buffer is never disturbed
+- **Lossless session**: restores the original buffer, cursor, splits, and any options
+  that were changed temporarily
+- **Pluggable external animations**: play terminal animations such as asciiquarium,
+  cbonsai, and staticfx in a fullscreen `:terminal` (optional, not bundled)
+- **Zero runtime dependencies**: built-in animations only use the Python standard
+  library and require Vim with `+python3`
 
-## 环境要求
+## Requirements
 
-- Vim 8.2+，需编译 `+python3`、`+popupwin`、`+textprop`、`+timers`
-  （发行版的 `vim-nox` / `vim-gtk3` / Homebrew `vim` 通常满足；
-  `vim-tiny` 不满足）
-- Vim 内嵌的 Python 3.8+（不是系统里另装的 Python）
-- UTF-8 环境；终端字体需能显示 `▀` (U+2580)
-- 外部动画还需要 `+terminal`、`+job` 以及被接入的外部程序
-- 已在 Linux 终端与 GVim 上测试；Windows 与 Neovim 未支持
+- Vim 8.2+ compiled with `+python3`, `+popupwin`, `+textprop`, `+timers`
+  (the distro's `vim-nox` / `vim-gtk3` / Homebrew `vim` usually qualify; `vim-tiny`
+  does not)
+- Python 3.8+ embedded in Vim (not a separate system Python)
+- UTF-8 environment; the terminal font must be able to display `▀` (U+2580)
+- External animations additionally need `+terminal`, `+job`, and the external program
+- Tested in Linux terminals and GVim; Windows and Neovim are not supported
 
-缺少 `+python3` 时插件会安静地自我禁用，不影响正常编辑。可用
-`:PixelsaverDoctor` 检查当前环境。
+If `+python3` is missing, the plugin quietly disables itself and normal editing is
+unaffected. Run `:PixelsaverDoctor` to inspect the current environment.
 
-## 安装
+## Installation
 
-[vim-plug](https://github.com/junegunn/vim-plug)：
+With [vim-plug](https://github.com/junegunn/vim-plug):
 
 ```vim
 Plug 'onlycalm/pixelsaver'
 ```
 
-dein.vim 或 Vim 原生 package 方式同样适用，无需编译或额外依赖。
+dein.vim and Vim's native package system work as well; no build step or extra
+dependencies are needed.
 
-## 使用
+## Usage
 
-装好后无需配置：空闲 5 分钟后自动进入屏保，按任意键或点击鼠标返回。
+No configuration is required: after 5 minutes idle the screensaver starts automatically;
+press any key or click the mouse to return.
 
-| 命令 | 说明 |
+| Command | Description |
 | --- | --- |
-| `:PixelsaverPreview [name]` | 立即预览；不带参数时随机选择 |
-| `:PixelsaverStop` | 结束屏保 |
-| `:PixelsaverList` | 列出所有可用动画 |
-| `:PixelsaverDoctor` | 打印环境诊断 |
+| `:PixelsaverPreview [name]` | Preview immediately; picks a random animation when no name is given |
+| `:PixelsaverStop` | Stop the screensaver |
+| `:PixelsaverList` | List all available animations |
+| `:PixelsaverDoctor` | Print environment diagnostics |
 
-`:PixelsaverPreview` 支持动画名补全，例如 `:PixelsaverPreview reef`。
+`:PixelsaverPreview` completes animation names, e.g. `:PixelsaverPreview reef`.
 
-## 配置
+## Configuration
 
-下面是一份参考配置：空闲 5 分钟后自动触发，候选动画包含全部内置
-像素动画 `reef`、`fire`，以及三个外部动画 `asciiquarium`、`cbonsai`、
-`staticfx`。
+The following is a reference configuration: auto-start after 5 minutes idle, with all
+built-in pixel animations `reef` and `fire` plus three external animations
+`asciiquarium`, `cbonsai`, and `staticfx` as candidates.
 
 ```vim
-" 开启自动触发；设为 0 则只能手动预览
+" Enable auto-start; set to 0 to allow manual preview only
 let g:pixelsaver_enable = 1
-" 空闲 5 分钟后进入屏保
+" Enter the screensaver after 5 minutes idle
 let g:pixelsaver_idle_ms = 5 * 60 * 1000
-" 帧率
+" Frame rate
 let g:pixelsaver_fps = 15
-" 自动触发时的候选动画（内置像素动画 + 外部动画）
+" Candidate animations for auto-start (built-in pixel animations + external ones)
 let g:pixelsaver_animations = ['reef', 'fire', 'asciiquarium', 'cbonsai', 'staticfx']
-" 屏保内动画轮换间隔，0 表示不轮换
+" Rotation interval between animations inside the screensaver; 0 disables rotation
 let g:pixelsaver_cycle_ms = 45000
-" 强制自动触发只使用这些动画（可混合内置与外部）；为空时使用候选列表
+" Force auto-start to use only these animations (built-in and external can be mixed);
+" an empty list means use the candidate list
 let g:pixelsaver_auto_animations = []
-" 外部动画：名字 -> 命令参数列表；未安装的程序会自动跳过
+" External animations: name -> command argument list; missing programs are skipped
 let g:pixelsaver_external_animations = {
       \ 'asciiquarium': ['asciiquarium'],
       \ 'cbonsai': ['cbonsai', '-S'],
@@ -93,21 +101,23 @@ let g:pixelsaver_external_animations = {
       \ }
 ```
 
-关闭自动触发、只保留手动预览：
+Disable auto-start and keep manual preview only:
 
 ```vim
 let g:pixelsaver_enable = 0
 ```
 
-自动触发时只从 `g:pixelsaver_animations` 中选择（内置和外部动画都可，
-未安装的外部动画会自动跳过），内置动画按 `g:pixelsaver_cycle_ms` 轮换；
-设置 `g:pixelsaver_auto_animations` 后则只从该列表中选取。
-`:PixelsaverPreview <name>` 指定动画时固定播放该动画。
+On auto-start, only animations from `g:pixelsaver_animations` are selected (both
+built-in and external; missing external programs are skipped automatically). Built-in
+animations rotate according to `g:pixelsaver_cycle_ms`; when
+`g:pixelsaver_auto_animations` is set, only that list is used.
+`:PixelsaverPreview <name>` plays the specified animation directly.
 
-## 外部动画
+## External animations
 
-除了内置动画，也可以把外部终端动画接入 Vim 的全屏 `:terminal`。默认
-注册三个常用程序，未安装的会自动跳过：
+Besides the built-in animations, you can plug external terminal animations into Vim's
+fullscreen `:terminal`. Three common programs are registered by default; missing ones
+are skipped automatically:
 
 ```vim
 let g:pixelsaver_external_animations = {
@@ -118,51 +128,53 @@ let g:pixelsaver_external_animations = {
       \ }
 ```
 
-外部动画只有写入 `g:pixelsaver_animations` 才会参与自动触发，上面的
-参考配置已经列出全部三个；只手动预览不受影响。
+An external animation only participates in auto-start if it is listed in
+`g:pixelsaver_animations`; the reference configuration above includes all three.
+Manual preview is unaffected.
 
 | asciiquarium | cbonsai | staticfx |
 | --- | --- | --- |
 | ![asciiquarium](screenshots/asciiquarium.png) | ![cbonsai](screenshots/cbonsai.png) | ![staticfx](screenshots/staticfx.png) |
 
-*以上为外部动画在 Vim 中实际运行的效果；staticfx 使用 binary_rain
-效果与 toxic 主题（矩阵数字雨）。*
+*The images above show the external animations running inside Vim; staticfx uses the
+binary_rain effect with the toxic theme (Matrix-style digital rain).*
 
-安装方式以各自项目为准：
+Install each one according to its own project:
 
-- [asciiquarium](https://pypi.org/project/asciiquarium/)：
+- [asciiquarium](https://pypi.org/project/asciiquarium/):
   `python3 -m pip install --user asciiquarium`
-- [cbonsai](https://gitlab.com/jallbrit/cbonsai)：克隆仓库后 `make install`
-- [staticfx](https://pypi.org/project/staticfx/)：
+- [cbonsai](https://gitlab.com/jallbrit/cbonsai): clone the repo and run `make install`
+- [staticfx](https://pypi.org/project/staticfx/):
   `python3 -m pip install --user staticfx`
 
-StaticFX 首次运行会显示欢迎页，先在终端执行一次 `staticfx play`
-并按任意键跳过，之后才能在 Vim 里直接播放。
+StaticFX shows a welcome page on first run. Run `staticfx play` once in a terminal and
+press any key to skip it before it can be played directly inside Vim.
 
-安装后可用 `:PixelsaverPreview asciiquarium` 预览。外部动画按任意键
-退出；它们按各自的许可证分发，本项目只负责启动和退出。
+After installation, preview with `:PixelsaverPreview asciiquarium`. External animations
+exit on any key; they are distributed under their own licenses, and this project only
+starts and stops them.
 
-只想让自动触发播放 asciiquarium：
+To let auto-start play only asciiquarium:
 
 ```vim
 let g:pixelsaver_auto_animations = ['asciiquarium']
 ```
 
-禁用全部外部动画：
+To disable all external animations:
 
 ```vim
 let g:pixelsaver_external_animations = {}
 ```
 
-## 新增内置动画
+## Adding a built-in animation
 
-在 `python/pixelsaver/animations/` 下新建模块即可，无需注册：
+Create a new module under `python/pixelsaver/animations/`; no registration is needed:
 
 ```python
 # python/pixelsaver/animations/myanim.py
 NAME = "myanim"
-LABEL = "我的动画"
-PALETTE = [(232, "0c0f1a"), (255, "e8f0ff")]  # 索引 0 为背景
+LABEL = "My Animation"
+PALETTE = [(232, "0c0f1a"), (255, "e8f0ff")]  # index 0 is the background
 
 class Animation:
     def __init__(self, width, height, rng):
@@ -172,58 +184,61 @@ class Animation:
         canvas.plot(10, 10, 1)
 ```
 
-- `tick` 是帧号，`t` 是模拟时间（秒）
-- 引擎每帧会清空画布，动画需要完整绘制自己负责的内容
-- 画布提供 `plot / get / line / hline / vline / rect / fill_rect / sprite`
-- 调色板元素为 `(cterm256, RRGGBB)`；索引 0 是背景色，不生成属性
-- 测试会自动扫描所有动画做冒烟检查
+- `tick` is the frame number and `t` is the simulated time in seconds
+- The engine clears the canvas every frame, so an animation must draw everything it owns
+- The canvas provides `plot / get / line / hline / vline / rect / fill_rect / sprite`
+- Palette entries are `(cterm256, RRGGBB)`; index 0 is the background color and
+  produces no attributes
+- Tests automatically scan all animations for a smoke check
 
-## 工作原理
+## How it works
 
 ```
-CursorHold + 1s 轮询             空闲检测（Vimscript）
+CursorHold + 1s polling           idle detection (Vimscript)
         │
         ▼
-tabnew + scratch buffer          全屏画布
+tabnew + scratch buffer           fullscreen canvas
         │
         ▼
-canvas → RLE → prop_add + redraw  Python 计算，Vim 写 text property
+canvas → RLE → prop_add + redraw  Python computes, Vim writes text properties
         │
         ▼
-popup filter                     任意键/点击，吞掉并恢复会话
+popup filter                      swallow any key/click and restore the session
 ```
 
-- **空闲检测**：`CursorHold` 每次空闲只触发一次，插件轮询比较时长，
-  不改用户的 `updatetime`
-- **像素渲染**：每个单元格显示 `▀`，前景色是上像素、背景色是下像素；
-  背景格整段跳过，稀疏动画几乎不产生属性
-- **大屏优化**：`fire` 每帧只更新火焰顶部附近的行，并用
-  `prop_add_list()` 批量写入同色区间，避免大窗口下逐像素和逐属性调用
-  的开销
-- **首帧预热**：`fire` 启动时先预热火焰，第一帧就是完整火堆，不会从
-  最后一行逐行向上生长
-- **外部动画**：全屏 terminal 运行外部程序，`pty_runner.py` 转发输出，
-  任意键退出后关闭 tab
+- **Idle detection**: `CursorHold` fires once per idle period; the plugin polls and
+  compares durations without changing the user's `updatetime`
+- **Pixel rendering**: each cell displays `▀`, with the foreground color as the upper
+  pixel and the background color as the lower pixel; background cells are skipped
+  entirely, so sparse animations produce almost no properties
+- **Large-screen optimization**: `fire` only updates rows near the top of the flame
+  each frame and uses `prop_add_list()` to batch same-colored runs, avoiding per-pixel
+  and per-property call overhead in big windows
+- **First-frame warm-up**: `fire` pre-heats the flame at startup so the first frame is
+  already a full fire instead of growing upward row by row
+- **External animations**: run the external program in a fullscreen terminal;
+  `pty_runner.py` forwards output, and the tab closes on any key
 
-## 开发与测试
+## Development and testing
 
 ```sh
-make test          # Python 单测 + Vim headless 集成测试
-make demo          # 打开演示用 Vim，执行 :PixelsaverPreview reef
-make screenshots   # 重新生成内置动画效果图（需要 Pillow）
+make test          # Python unit tests + Vim headless integration tests
+make demo          # open the demo Vim and run :PixelsaverPreview reef
+make screenshots   # regenerate built-in animation screenshots (requires Pillow)
 ```
 
-集成测试覆盖插件可用性、启动/停止、reef/fire 渲染、tab 与选项恢复、
-输入陷阱关闭。CI 在 Ubuntu + vim-nox 上运行 `make test`。
+Integration tests cover plugin availability, start/stop, reef/fire rendering, tab and
+option restoration, and input trap shutdown. CI runs `make test` on Ubuntu + vim-nox.
 
-## 致谢
+## Acknowledgements
 
 - [itchyny/screensaver.vim](https://github.com/itchyny/screensaver.vim)
-  验证了 Vim 屏保的基本形态
+  established the basic shape of a Vim screensaver
 - [asciiquarium](https://github.com/cognitivegears/asciiquarium_redux)
-  作为外部动画的接入示例
+  serves as the integration example for external animations
 
 ## License
 
-本项目以 [MIT](LICENSE) 发布，Copyright © 2026 calm。
-外部动画是单独安装的第三方程序，按其自身许可证分发，不包含在本仓库中。
+Released under the [MIT](LICENSE) license, Copyright © 2026 calm.
+External animations are separately installed third-party programs, distributed under
+their own licenses and not included in this repository.
